@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Name Verification System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0a0a0f;
+            --bg-secondary: #12121a;
+            --bg-card: #16161f;
+            --bg-input: #1a1a25;
+            --border-color: #2a2a3a;
+            --border-glow: #4f46e5;
+            --text-primary: #f0f0f5;
+            --text-secondary: #9090a0;
+            --text-muted: #606070;
+            --accent-primary: #6366f1;
+            --accent-secondary: #818cf8;
+            --accent-glow: rgba(99, 102, 241, 0.3);
+            --success: #10b981;
+            --success-bg: rgba(16, 185, 129, 0.1);
+            --error: #ef4444;
+            --error-bg: rgba(239, 68, 68, 0.1);
+            --warning: #f59e0b;
+            --warning-bg: rgba(245, 158, 11, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        /* Animated background */
+        .bg-pattern {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            background: 
+                radial-gradient(ellipse 80% 50% at 50% -20%, rgba(99, 102, 241, 0.15), transparent),
+                radial-gradient(ellipse 60% 40% at 80% 100%, rgba(139, 92, 246, 0.1), transparent),
+                radial-gradient(ellipse 40% 30% at 10% 80%, rgba(59, 130, 246, 0.08), transparent);
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 40px 24px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--text-primary) 0%, var(--accent-secondary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 12px;
+            letter-spacing: -0.02em;
+        }
+
+        .subtitle {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            font-weight: 400;
+        }
+
+        .architecture-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            padding: 8px 16px;
+            border-radius: 100px;
+            margin-top: 20px;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .architecture-badge svg {
+            width: 16px;
+            height: 16px;
+            color: var(--accent-primary);
+        }
+
+        .panels {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+
+        @media (max-width: 768px) {
+            .panels {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 28px;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .panel:hover {
+            border-color: rgba(99, 102, 241, 0.3);
+        }
+
+        .panel-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .panel-icon {
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            border-radius: 12px;
+            color: white;
+        }
+
+        .panel-icon svg {
+            width: 22px;
+            height: 22px;
+        }
+
+        .panel-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .panel-subtitle {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+
+        textarea, input[type="text"] {
+            width: 100%;
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 14px 16px;
+            font-family: 'Outfit', sans-serif;
+            font-size: 1rem;
+            color: var(--text-primary);
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+            resize: vertical;
+        }
+
+        textarea {
+            min-height: 100px;
+        }
+
+        textarea:focus, input[type="text"]:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+
+        textarea::placeholder, input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+            padding: 14px 24px;
+            font-family: 'Outfit', sans-serif;
+            font-size: 1rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-primary), #7c3aed);
+            color: white;
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(99, 102, 241, 0.4);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .btn svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        /* Target Name Display */
+        .target-display {
+            background: var(--bg-secondary);
+            border: 1px dashed var(--border-color);
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 24px;
+            text-align: center;
+        }
+
+        .target-label {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+        }
+
+        .target-name {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--accent-secondary);
+        }
+
+        .target-empty {
+            color: var(--text-muted);
+            font-style: italic;
+        }
+
+        /* Result Display */
+        .result-container {
+            margin-top: 24px;
+            display: none;
+        }
+
+        .result-container.visible {
+            display: block;
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-box {
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid;
+        }
+
+        .result-match {
+            background: var(--success-bg);
+            border-color: var(--success);
+        }
+
+        .result-no-match {
+            background: var(--error-bg);
+            border-color: var(--error);
+        }
+
+        .result-error {
+            background: var(--warning-bg);
+            border-color: var(--warning);
+        }
+
+        .result-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .result-icon {
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+        }
+
+        .result-match .result-icon {
+            background: var(--success);
+            color: white;
+        }
+
+        .result-no-match .result-icon {
+            background: var(--error);
+            color: white;
+        }
+
+        .result-error .result-icon {
+            background: var(--warning);
+            color: white;
+        }
+
+        .result-icon svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        .result-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .result-match .result-title {
+            color: var(--success);
+        }
+
+        .result-no-match .result-title {
+            color: var(--error);
+        }
+
+        .result-error .result-title {
+            color: var(--warning);
+        }
+
+        .result-details {
+            display: grid;
+            gap: 12px;
+        }
+
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 14px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+        }
+
+        .result-label {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .result-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+
+        .result-reason {
+            padding: 14px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+            font-size: 0.9rem;
+            line-height: 1.5;
+            color: var(--text-secondary);
+        }
+
+        .confidence-bar {
+            height: 6px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 3px;
+            overflow: hidden;
+            margin-top: 6px;
+        }
+
+        .confidence-fill {
+            height: 100%;
+            border-radius: 3px;
+            transition: width 0.5s ease;
+        }
+
+        .result-match .confidence-fill {
+            background: var(--success);
+        }
+
+        .result-no-match .confidence-fill {
+            background: var(--error);
+        }
+
+        /* Loading State */
+        .loading {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 14px;
+            color: var(--text-secondary);
+        }
+
+        .loading.visible {
+            display: flex;
+        }
+
+        .spinner {
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--border-color);
+            border-top-color: var(--accent-primary);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            margin-top: 60px;
+            padding: 24px;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        footer a {
+            color: var(--accent-secondary);
+            text-decoration: none;
+        }
+
+        footer a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-pattern"></div>
+    
+    <div class="container">
+        <header>
+            <h1>Name Verification System</h1>
+            <p class="subtitle">Generate target names and verify candidates with intelligent matching</p>
+            <div class="architecture-badge">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                </svg>
+                Black-box isolated verifier — no generator context access
+            </div>
+        </header>
+
+        <div class="panels">
+            <!-- Generator Panel -->
+            <div class="panel">
+                <div class="panel-header">
+                    <div class="panel-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+                            <path d="M2 17l10 5 10-5"/>
+                            <path d="M2 12l10 5 10-5"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="panel-title">Target Name Generator</div>
+                        <div class="panel-subtitle">Create a new target name from a prompt</div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="prompt">Generation Prompt</label>
+                    <textarea 
+                        id="prompt" 
+                        placeholder="e.g., Generate a random Arabic sounding name with an Al and ibn both involved. The name shouldn't be longer than 5 words."
+                    ></textarea>
+                </div>
+
+                <button class="btn btn-primary" id="generateBtn" onclick="generateName()">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+                    </svg>
+                    Generate Name
+                </button>
+
+                <div class="loading" id="generateLoading">
+                    <div class="spinner"></div>
+                    <span>Generating...</span>
+                </div>
+
+                <div class="target-display">
+                    <div class="target-label">Current Target Name</div>
+                    <div class="target-name" id="currentTarget">
+                        {% if current_target %}
+                            {{ current_target }}
+                        {% else %}
+                            <span class="target-empty">No target generated yet</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Verifier Panel -->
+            <div class="panel">
+                <div class="panel-header">
+                    <div class="panel-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M9 11l3 3L22 4"/>
+                            <path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="panel-title">Name Verifier</div>
+                        <div class="panel-subtitle">Check if a candidate matches the target</div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="candidate">Candidate Name</label>
+                    <input 
+                        type="text" 
+                        id="candidate" 
+                        placeholder="Enter a name to verify against the target"
+                    >
+                </div>
+
+                <button class="btn btn-primary" id="verifyBtn" onclick="verifyName()">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8"/>
+                        <path d="M21 21l-4.35-4.35"/>
+                    </svg>
+                    Verify Name
+                </button>
+
+                <div class="loading" id="verifyLoading">
+                    <div class="spinner"></div>
+                    <span>Verifying...</span>
+                </div>
+
+                <div class="result-container" id="resultContainer">
+                    <div class="result-box" id="resultBox">
+                        <div class="result-header">
+                            <div class="result-icon" id="resultIcon">
+                                <!-- Icon inserted by JS -->
+                            </div>
+                            <div class="result-title" id="resultTitle">Match</div>
+                        </div>
+                        <div class="result-details">
+                            <div class="result-row">
+                                <span class="result-label">Confidence</span>
+                                <span class="result-value" id="confidenceValue">95%</span>
+                            </div>
+                            <div class="confidence-bar">
+                                <div class="confidence-fill" id="confidenceFill" style="width: 0%"></div>
+                            </div>
+                            <div class="result-row">
+                                <span class="result-label">Target</span>
+                                <span class="result-value" id="resultTarget">—</span>
+                            </div>
+                            <div class="result-row">
+                                <span class="result-label">Candidate</span>
+                                <span class="result-value" id="resultCandidate">—</span>
+                            </div>
+                            <div class="result-reason" id="resultReason">
+                                <!-- Reason inserted by JS -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>Name Verification Application — Black-box architecture ensures verifier isolation</p>
+        </footer>
+    </div>
+
+    <script>
+        async function generateName() {
+            const prompt = document.getElementById('prompt').value.trim();
+            if (!prompt) {
+                alert('Please enter a prompt for name generation.');
+                return;
+            }
+
+            const btn = document.getElementById('generateBtn');
+            const loading = document.getElementById('generateLoading');
+            
+            btn.disabled = true;
+            loading.classList.add('visible');
+
+            try {
+                const response = await fetch('/generate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ prompt })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    document.getElementById('currentTarget').innerHTML = data.target_name;
+                    document.getElementById('currentTarget').classList.remove('target-empty');
+                } else {
+                    alert('Error: ' + data.error);
+                }
+            } catch (error) {
+                alert('Failed to generate name: ' + error.message);
+            } finally {
+                btn.disabled = false;
+                loading.classList.remove('visible');
+            }
+        }
+
+        async function verifyName() {
+            const candidate = document.getElementById('candidate').value.trim();
+            if (!candidate) {
+                alert('Please enter a candidate name to verify.');
+                return;
+            }
+
+            const btn = document.getElementById('verifyBtn');
+            const loading = document.getElementById('verifyLoading');
+            const container = document.getElementById('resultContainer');
+            
+            btn.disabled = true;
+            loading.classList.add('visible');
+            container.classList.remove('visible');
+
+            try {
+                const response = await fetch('/verify', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ candidate_name: candidate })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    displayResult(data);
+                } else {
+                    displayError(data.error);
+                }
+            } catch (error) {
+                displayError('Failed to verify name: ' + error.message);
+            } finally {
+                btn.disabled = false;
+                loading.classList.remove('visible');
+            }
+        }
+
+        function displayResult(data) {
+            const container = document.getElementById('resultContainer');
+            const box = document.getElementById('resultBox');
+            const icon = document.getElementById('resultIcon');
+            const title = document.getElementById('resultTitle');
+            
+            // Update classes
+            box.className = 'result-box ' + (data.match ? 'result-match' : 'result-no-match');
+            
+            // Update icon
+            if (data.match) {
+                icon.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>';
+                title.textContent = 'Match Found';
+            } else {
+                icon.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
+                title.textContent = 'No Match';
+            }
+            
+            // Update values
+            document.getElementById('confidenceValue').textContent = data.confidence_percent;
+            document.getElementById('confidenceFill').style.width = (data.confidence * 100) + '%';
+            document.getElementById('resultTarget').textContent = data.target_name || '—';
+            document.getElementById('resultCandidate').textContent = data.candidate_name || '—';
+            document.getElementById('resultReason').textContent = data.reason;
+            
+            container.classList.add('visible');
+        }
+
+        function displayError(message) {
+            const container = document.getElementById('resultContainer');
+            const box = document.getElementById('resultBox');
+            const icon = document.getElementById('resultIcon');
+            const title = document.getElementById('resultTitle');
+            
+            box.className = 'result-box result-error';
+            icon.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>';
+            title.textContent = 'Error';
+            
+            document.getElementById('confidenceValue').textContent = '—';
+            document.getElementById('confidenceFill').style.width = '0%';
+            document.getElementById('resultTarget').textContent = '—';
+            document.getElementById('resultCandidate').textContent = '—';
+            document.getElementById('resultReason').textContent = message;
+            
+            container.classList.add('visible');
+        }
+
+        // Allow Enter key to submit
+        document.getElementById('prompt').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && e.ctrlKey) {
+                generateName();
+            }
+        });
+
+        document.getElementById('candidate').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                verifyName();
+            }
+        });
+    </script>
+</body>
+</html>
+
